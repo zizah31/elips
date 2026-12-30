@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lab Maya: Garis Singgung Elips | MA Cokroaminoto Telaga Jaya</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- MathJax v3 Configuration & CDN (tex-svg.js) -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <!-- jsPDF & html2canvas CDN for PDF/PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* === WAJIB: CSS MathJax agar rumus inline tidak turun baris === */
+        mjx-container[jax="SVG"] { display: inline-block !important; vertical-align: middle; }
+        mjx-container[jax="SVG"] > svg { display: inline !important; vertical-align: middle; }
+
+        /* === Tema Cerah Liquid Glass ala iOS === */
+        :root {
+            --font-scale: 1;
+            --glass-bg: rgba(255, 255, 255, 0.68);
+            --glass-bg-strong: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --accent-primary: #0ea5e9;
+            --accent-secondary: #6366f1;
+            --accent-emerald: #10b981;
+        }
+
+        html {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: calc(16px * var(--font-scale));
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 45%, #fce7f3 100%);
+            background-attachment: fixed;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Background floating orbs for liquid glass depth */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -1;
+            opacity: 0.55;
+            pointer-events: none;
+            animation: floatOrb 18s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 320px; height: 320px; background: #38bdf8; top: -60px; left: -60px; }
+        .orb-2 { width: 360px; height: 360px; background: #a78bfa; bottom: -80px; right: -60px; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: #f472b6; top: 45%; left: 55%; animation-delay: -10s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, -30px) scale(1.1); }
+        }
+
+        /* Glassmorphism panels */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 1.5rem;
+        }
+
+        .glass-strong {
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.14);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+        }
+        .glass-btn:active { transform: translateY(0) scale(0.98); }
+
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            color: #fff;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-primary-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px -5px rgba(79, 70, 229, 0.55);
+        }
+        .btn-primary-gradient:active { transform: scale(0.98); }
+
+        /* Smooth Screen Transitions */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].ios-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.35);
+            outline: none;
+        }
+        input[type="range"].ios-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #0284c7;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].ios-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Modal backdrop */
+        .modal-overlay {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Responsive Canvas Container */
+        #canvasWrapper {
+            width: 100%;
+            position: relative;
+            aspect-ratio: 16 / 10;
+            min-height: 280px;
+            max-height: 460px;
+        }
+        canvas#ellipseCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.92);
+            touch-action: none;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+
+        /* Print / Certificate styling */
+        .certificate-canvas {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 50%, #eef2ff 100%);
+            border: 8px solid #0284c7;
+            position: relative;
+        }
+        .certificate-inner-border {
+            border: 2px dashed #6366f1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- Decorative Liquid Background Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- =========================================================
+         GLOBAL TOAST NOTIFICATION (Pengganti alert())
+    ========================================================== -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-3 px-5 py-3 rounded-2xl glass-strong border border-sky-200 shadow-2xl max-w-[92vw] transition-all duration-300">
+        <i id="toastIcon" class="fa-solid fa-circle-info text-sky-600 text-lg"></i>
+        <span id="toastMessage" class="text-sm font-medium text-slate-800">Pesan sistem</span>
+    </div>
+
+    <!-- =========================================================
+         TAHAP 1: SPLASH SCREEN
+    ========================================================== -->
+    <section id="screen-splash" class="screen active fixed inset-0 z-50 flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-sky-100 via-indigo-50 to-pink-100">
+        <div class="glass-strong p-8 sm:p-10 rounded-[2rem] max-w-md w-full flex flex-col items-center shadow-2xl">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/90 shadow-lg flex items-center justify-center p-3 mb-6 border border-white">
+                <img src="https://iili.io/oR3kEu4.png" alt="Logo MA Cokroaminoto Telaga Jaya"
+                     onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
+                     class="w-full h-full object-contain">
+                <div id="splashLogoFallback" class="hidden w-full h-full rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-2xl">
+                    MA
+                </div>
+            </div>
+            <span class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-semibold tracking-wider uppercase mb-3">
+                Kurikulum Berbasis Cinta (KBC)
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight mb-1">
+                Lab Maya: Elips
+            </h1>
+            <p class="text-sm font-medium text-slate-600 mb-6">
+                MA Cokroaminoto Telaga Jaya
+            </p>
+            <!-- Progress Bar Halus -->
+            <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden mb-2">
+                <div id="splashProgress" class="h-full w-0 bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 rounded-full transition-all duration-300"></div>
+            </div>
+            <p id="splashStatus" class="text-xs text-slate-500 font-medium">Menyiapkan ruang belajar numerasi inklusif...</p>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         TAHAP 2: COVER APLIKASI
+    ========================================================== -->
+    <section id="screen-cover" class="screen min-h-screen w-full flex-col items-center justify-center p-5 sm:p-8 relative">
+        <!-- Pojok Kanan Atas: 2 Tombol Lingkaran (Info & Profil Pengembang) -->
+        <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-3">
+            <button onclick="openModal('modal-info')" aria-label="Informasi Aplikasi" title="Informasi & Tujuan Pembelajaran"
+                    class="w-11 h-11 sm:w-12 sm:h-12 rounded-full glass-btn flex items-center justify-center text-sky-700 text-lg hover:text-sky-900">
+                <i class="fa-solid fa-info"></i>
+            </button>
+            <button onclick="openModal('modal-profile')" aria-label="Profil Pengembang" title="Profil Pengembang"
+                    class="w-11 h-11 sm:w-12 sm:h-12 rounded-full glass-btn flex items-center justify-center text-indigo-700 text-lg hover:text-indigo-900">
+                <i class="fa-solid fa-user"></i>
+            </button>
+        </div>
+
+        <!-- Konten Utama Cover -->
+        <div class="glass-card max-w-2xl w-full p-8 sm:p-12 text-center flex flex-col items-center my-auto">
+            <!-- Logo Sekolah -->
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/90 shadow-md p-3 mb-6 border border-white flex items-center justify-center">
+                <img src="https://iili.io/oR3kEu4.png" alt="Logo MA Cokroaminoto Telaga Jaya"
+                     onerror="this.style.display='none'; document.getElementById('coverLogoFallback').classList.remove('hidden');"
+                     class="w-full h-full object-contain">
+                <div id="coverLogoFallback" class="hidden w-full h-full rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-2xl">
+                    MA
+                </div>
+            </div>
+
+            <div class="inline-flex flex-wrap justify-center items-center gap-2 mb-4">
+                <span class="px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-800 text-xs sm:text-sm font-semibold">
+                    <i class="fa-solid fa-flask mr-1.5"></i>Lab Maya Matematika
+                </span>
+                <span class="px-3.5 py-1 rounded-full bg-indigo-500/15 text-indigo-800 text-xs sm:text-sm font-semibold">
+                    Fase F • Kelas XI
+                </span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3 leading-tight">
+                Elips &amp; Garis Singgung
+            </h1>
+            <p class="text-base sm:text-lg font-medium text-slate-600 max-w-lg mb-2">
+                Pembelajaran Numerasi Inklusif Berbasis Kurikulum Berbasis Cinta
+            </p>
+            <p class="text-sm font-semibold text-sky-700 mb-8">
+                <i class="fa-solid fa-school mr-1.5"></i>MA Cokroaminoto Telaga Jaya
+            </p>
+
+            <!-- Tombol Mulai Belajar Menonjol di Tengah -->
+            <button onclick="handleStartLearning()"
+                    class="btn-primary-gradient px-9 py-4 rounded-2xl text-base sm:text-lg font-bold flex items-center gap-3 cursor-pointer">
+                <span>Mulai Belajar</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <p class="mt-6 text-xs text-slate-500">
+                <i class="fa-solid fa-heart text-pink-500 mr-1"></i> Belajar dengan gembira, saling menghargai, dan temukan konsepnya sendiri.
+            </p>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         TAHAP 3: FORM IDENTITAS SISWA
+    ========================================================== -->
+    <section id="screen-identity" class="screen min-h-screen w-full flex-col items-center justify-center p-5 sm:p-8">
+        <div class="glass-card max-w-md w-full p-7 sm:p-9">
+            <button onclick="showScreen('screen-cover')" class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-sky-700 transition">
+                <i class="fa-solid fa-chevron-left"></i> Kembali ke Cover
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-lg mb-5">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold text-slate-900 mb-1">Kenalan Dulu, Yuk!</h2>
+            <p class="text-sm text-slate-600 mb-6">
+                Masukkan nama lengkap dan kelasmu. Progres belajarmu akan tersimpan otomatis di perangkat ini.
+            </p>
+
+            <form id="identityForm" onsubmit="saveIdentity(event)" class="space-y-4">
+                <div>
+                    <label for="inputNama" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="inputNama" required placeholder="Contoh: Siti Rahmawati"
+                           class="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-slate-800 font-medium transition">
+                </div>
+                <div>
+                    <label for="inputKelas" class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas</label>
+                    <select id="inputKelas" required
+                            class="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-slate-800 font-medium transition">
+                        <option value="" disabled selected>Pilih kelasmu...</option>
+                        <option value="XI IPA 1">XI IPA 1</option>
+                        <option value="XI IPA 2">XI IPA 2</option>
+                        <option value="XI IPS 1">XI IPS 1</option>
+                        <option value="XI IPS 2">XI IPS 2</option>
+                        <option value="XI F-1">XI F-1</option>
+                        <option value="XI F-2">XI F-2</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full btn-primary-gradient py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 mt-2">
+                    <span>Simpan &amp; Lanjutkan</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         TAHAP 4: SELAMAT DATANG & PETUNJUK PENGGUNAAN
+    ========================================================== -->
+    <section id="screen-welcome" class="screen min-h-screen w-full flex-col items-center justify-center p-5 sm:p-8">
+        <div class="glass-card max-w-2xl w-full p-7 sm:p-10">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shrink-0">
+                    <i class="fa-solid fa-hands-clapping"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                        Assalamu'alaikum, <span id="welcomeStudentName" class="text-sky-700">Siswa Hebat</span>!
+                    </h2>
+                    <p class="text-xs sm:text-sm font-medium text-slate-600">
+                        Kelas <span id="welcomeStudentClass" class="font-bold text-indigo-700">-</span> • MA Cokroaminoto Telaga Jaya
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white/60 rounded-2xl p-4 sm:p-5 border border-white mb-6">
+                <p class="text-sm text-slate-700 leading-relaxed">
+                    Selamat datang di <strong>Lab Maya Elips</strong>. Tidak apa-apa jika kamu belum langsung paham—di sini kita belajar bertahap dengan penuh kasih sayang. Setiap percobaanmu sangat berharga!
+                </p>
+            </div>
+
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+                <i class="fa-solid fa-compass mr-1.5 text-sky-600"></i>Petunjuk Penggunaan Singkat
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+                <div class="bg-white/70 rounded-2xl p-4 border border-white">
+                    <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm mb-2">1</div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Amati Masalah</h4>
+                    <p class="text-xs text-slate-600">Pahami fenomena nyata terkait garis singgung elips di sekitar kita.</p>
+                </div>
+                <div class="bg-white/70 rounded-2xl p-4 border border-white">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm mb-2">2</div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">Eksperimen Mandiri</h4>
+                    <p class="text-xs text-slate-600">Geser slider di kanvas simulasi, catat data otomatis, dan temukan rumusnya.</p>
+                </div>
+                <div class="bg-white/70 rounded-2xl p-4 border border-white">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-2">3</div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-1">LKM &amp; Sertifikat</h4>
+                    <p class="text-xs text-slate-600">Kerjakan kuis/LKM, unduh PDF hasil kerja, dan raih sertifikatmu!</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <button onclick="showScreen('screen-identity')" class="glass-btn px-5 py-3 rounded-xl text-sm font-semibold text-slate-700">
+                    <i class="fa-solid fa-pen mr-1.5"></i> Ubah Identitas
+                </button>
+                <button onclick="enterMainLab()" class="btn-primary-gradient px-7 py-3 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2">
+                    <span>Masuk ke Lab Maya</span>
+                    <i class="fa-solid fa-flask"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         TAHAP 5: MENU UTAMA (LAB MAYA) & PANEL GLOBAL
+    ========================================================== -->
+    <div id="screen-main" class="screen min-h-screen w-full flex-col">
+        <!-- Sticky Top Header Bar -->
+        <header class="sticky top-0 z-30 glass-strong border-b border-white/80 px-3 sm:px-6 py-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Identitas Mini -->
+                <div class="flex items-center gap-3">
+                    <button onclick="showScreen('screen-cover')" title="Kembali ke Cover" class="w-10 h-10 rounded-xl bg-white/80 border border-white flex items-center justify-center shadow-sm hover:scale-105 transition">
+                        <img src="https://iili.io/oR3kEu4.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-7 h-7 object-contain">
+                        <span class="hidden font-bold text-xs text-sky-700">MA</span>
+                    </button>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Lab Maya: Elips</h1>
+                        <p class="text-[11px] sm:text-xs font-medium text-slate-600">
+                            <span id="headerStudentName" class="font-semibold text-sky-700">Siswa</span> (<span id="headerStudentClass">-</span>)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Badge Poin & Tombol Panel Pengaturan Global -->
+                <div class="flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-full bg-amber-100/90 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span id="headerPoints">0</span> Poin
+                    </div>
+                    <button onclick="openModal('modal-progress')" title="Progres & Sertifikat" class="glass-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span class="hidden sm:inline">Progres</span>
+                    </button>
+                    <button onclick="toggleGlobalDrawer()" title="Pengaturan Global" class="glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-sliders"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Panel Pengaturan Global Dropdown (Font, Volume, Reset) -->
+        <div id="globalDrawer" class="hidden fixed top-16 right-3 sm:right-6 z-40 w-72 glass-strong rounded-2xl p-4 shadow-2xl border border-white">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengaturan Aksesibilitas</span>
+                <button onclick="toggleGlobalDrawer()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- 1. Ukuran Font -->
+            <div class="mb-4 pb-3 border-b border-slate-200/70">
+                <label class="block text-xs font-semibold text-slate-700 mb-2">
+                    <i class="fa-solid fa-text-height mr-1.5 text-sky-600"></i>Ukuran Teks: <span id="fontScaleLabel">100%</span>
+                </label>
+                <div class="flex items-center gap-2">
+                    <button onclick="changeFontSize(-0.1)" class="flex-1 glass-btn py-1.5 rounded-lg text-xs font-bold text-slate-700">A-</button>
+                    <button onclick="changeFontSize(0, true)" class="flex-1 glass-btn py-1.5 rounded-lg text-xs font-semibold text-slate-600">Normal</button>
+                    <button onclick="changeFontSize(0.1)" class="flex-1 glass-btn py-1.5 rounded-lg text-sm font-bold text-slate-700">A+</button>
+                </div>
+            </div>
+
+            <!-- 2. Volume Audio Web API -->
+            <div class="mb-4 pb-3 border-b border-slate-200/70">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-semibold text-slate-700">
+                        <i class="fa-solid fa-volume-high mr-1.5 text-indigo-600"></i>Efek Suara
+                    </label>
+                    <button id="muteBtn" onclick="toggleMute()" class="text-xs font-bold text-sky-600 hover:underline">
+                        <span id="volumeLabel">70%</span>
+                    </button>
+                </div>
+                <input type="range" id="volumeSlider" min="0" max="100" value="70" oninput="setVolume(this.value)" class="ios-slider w-full">
+            </div>
+
+            <!-- 3. Tombol Sertifikat & Reset -->
+            <div class="space-y-2">
+                <button onclick="toggleGlobalDrawer(); openModal('modal-certificate')" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-award"></i> Lihat Sertifikat
+                </button>
+                <button onclick="toggleGlobalDrawer(); openModal('modal-reset')" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center gap-2 border border-rose-200">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Progres Belajar
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Workspace Layout -->
+        <main class="max-w-7xl mx-auto w-full flex-1 px-3 sm:px-6 py-5 sm:py-6">
+            <!-- Navigasi Tab Utama (3 Tahap Penemuan Konsep) -->
+            <nav class="glass-card p-1.5 rounded-2xl flex flex-wrap sm:flex-nowrap gap-1.5 mb-6" role="tablist">
+                <button onclick="switchTab('tab-pengantar')" id="btn-tab-pengantar" class="tab-btn flex-1 min-w-[110px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>1. Pengantar</span>
+                    <i id="done-pengantar" class="fa-solid fa-circle-check text-emerald-500 hidden"></i>
+                </button>
+                <button onclick="switchTab('tab-simulasi')" id="btn-tab-simulasi" class="tab-btn flex-1 min-w-[110px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>2. Simulasi</span>
+                    <i id="done-simulasi" class="fa-solid fa-circle-check text-emerald-500 hidden"></i>
+                </button>
+                <button onclick="switchTab('tab-lkm')" id="btn-tab-lkm" class="tab-btn flex-1 min-w-[110px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-signature"></i>
+                    <span>3. Kuis &amp; LKM</span>
+                    <i id="done-lkm" class="fa-solid fa-circle-check text-emerald-500 hidden"></i>
+                </button>
+            </nav>
+
+            <!-- =========================================
+                 TAB A: PENGANTAR MATERI BERBASIS MASALAH
+            ========================================== -->
+            <div id="tab-pengantar" class="tab-content space-y-5">
+                <div class="glass-card p-6 sm:p-8">
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-magnifying-glass mr-1"></i> Fenomena Kontekstual
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3 mb-3">
+                        Lintasan Satelit &amp; Cermin Elips di Kehidupan Nyata
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+                        Bayangkan sebuah lintasan taman berbentuk <strong>elips</strong> di Gorontalo atau orbit planet mengelilingi matahari. Ketika sebuah drone pemantau bergerak lurus menjauhi lintasan dan hanya <em>menyentuh tepat satu titik</em> pada tepi lintasan elips itu, garis lintasan drone tersebut disebut <strong>Garis Singgung Elips</strong>.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-5">
+                        <div class="bg-white/75 rounded-2xl p-5 border border-white">
+                            <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-dot text-sky-600"></i> Persamaan Baku Elips
+                            </h3>
+                            <p class="text-sm text-slate-600 mb-3">
+                                Untuk elips berpusat di $O(0,0)$ dengan sumbu semi-mayor $a$ dan semi-minor $b$:
+                            </p>
+                            <div class="bg-sky-50 rounded-xl p-3 text-center text-sky-900 font-semibold border border-sky-100">
+                                $$\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$$
+                            </div>
+                        </div>
+                        <div class="bg-white/75 rounded-2xl p-5 border border-white">
+                            <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-route text-indigo-600"></i> 3 Kasus Garis Singgung
+                            </h3>
+                            <ul class="text-sm text-slate-700 space-y-2">
+                                <li><span class="font-bold text-sky-700">1. Melalui titik pada elips</span> $(x_1, y_1)$: garis menyentuh tepat di titik tersebut.</li>
+                                <li><span class="font-bold text-indigo-700">2. Bergradien tertentu</span> $m$: ada sepasang garis singgung sejajar.</li>
+                                <li><span class="font-bold text-pink-700">3. Dari titik di luar elips</span>: ditarik dua garis singgung (tali busur polar).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pertanyaan Pemantik (Scaffolding) -->
+                    <div class="bg-gradient-to-r from-sky-50 to-indigo-50 rounded-2xl p-5 border border-sky-200/70">
+                        <h4 class="font-bold text-slate-800 text-sm sm:text-base mb-2">
+                            <i class="fa-solid fa-seedling text-emerald-600 mr-1.5"></i>Pertanyaan Pemantik
+                        </h4>
+                        <p class="text-sm text-slate-700 mb-3">
+                            Jika kita memperbesar nilai $a$ atau $b$ pada persamaan elips, bagaimana perubahan kemiringan (gradien) garis singgung di titik tertentu? Yuk, buktikan langsung melalui eksperimen interaktif!
+                        </p>
+                        <button onclick="completePengantar()" class="btn-primary-gradient px-6 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+                            <span>Saya Siap Bereksperimen</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================
+                 TAB B: SIMULASI & EKSPERIMEN INTERAKTIF
+            ========================================== -->
+            <div id="tab-simulasi" class="tab-content hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Kolom Kiri: Kanvas Simulasi Real-time -->
+                    <div class="lg:col-span-7 glass-card p-4 sm:p-5 flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Kanvas Eksperimen Elips</h2>
+                                <p class="text-xs text-slate-600">Mode: <span id="modeBadge" class="font-bold text-sky-700">Titik pada Elips</span></p>
+                            </div>
+                            <!-- Pilihan Mode -->
+                            <div class="flex gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+                                <button onclick="setSimMode('point')" id="modeBtnPoint" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm">
+                                    Titik Elips
+                                </button>
+                                <button onclick="setSimMode('slope')" id="modeBtnSlope" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600">
+                                    Gradien m
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas -->
+                        <div id="canvasWrapper" class="rounded-2xl overflow-hidden border border-slate-200/80 shadow-inner bg-white">
+                            <canvas id="ellipseCanvas"></canvas>
+                        </div>
+
+                        <!-- Output Persamaan Real-time -->
+                        <div class="mt-4 bg-white/85 rounded-2xl p-4 border border-sky-100">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Persamaan Garis Singgung Saat Ini</p>
+                            <div id="liveEquationBox" class="text-sm sm:text-base font-bold text-slate-900 overflow-x-auto py-1">
+                                $$ \frac{x_1 x}{a^2} + \frac{y_1 y}{b^2} = 1 $$
+                            </div>
+                            <p id="liveCoordInfo" class="text-xs text-slate-600 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Kontrol Slider & Scaffolding -->
+                    <div class="lg:col-span-5 glass-card p-5 flex flex-col justify-between space-y-4">
+                        <div class="space-y-4">
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-indigo-600"></i> Parameter Elips
+                            </h3>
+
+                            <!-- Slider a -->
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-700">Sumbu semi-mayor ($a$)</span>
+                                    <span id="valA" class="text-sky-700 font-bold">5</span>
+                                </div>
+                                <input type="range" id="sliderA" min="2" max="8" step="0.5" value="5" oninput="updateSimulation()" class="ios-slider w-full">
+                            </div>
+
+                            <!-- Slider b -->
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-700">Sumbu semi-minor ($b$)</span>
+                                    <span id="valB" class="text-indigo-700 font-bold">3</span>
+                                </div>
+                                <input type="range" id="sliderB" min="2" max="7" step="0.5" value="3" oninput="updateSimulation()" class="ios-slider w-full">
+                            </div>
+
+                            <!-- Control Mode: Titik (Sudut theta) -->
+                            <div id="controlPoint">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-700">Posisi Titik Singgung ($\theta$)</span>
+                                    <span id="valTheta" class="text-pink-700 font-bold">45°</span>
+                                </div>
+                                <input type="range" id="sliderTheta" min="0" max="360" step="5" value="45" oninput="updateSimulation()" class="ios-slider w-full">
+                            </div>
+
+                            <!-- Control Mode: Gradien m -->
+                            <div id="controlSlope" class="hidden">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-700">Nilai Gradien ($m$)</span>
+                                    <span id="valM" class="text-emerald-700 font-bold">1.0</span>
+                                </div>
+                                <input type="range" id="sliderM" min="-3" max="3" step="0.2" value="1" oninput="updateSimulation()" class="ios-slider w-full">
+                            </div>
+
+                            <!-- Tombol Catat Data Otomatis -->
+                            <button onclick="recordExperiment()" class="w-full btn-primary-gradient py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus-circle"></i> Rekam Data ke Tabel
+                            </button>
+
+                            <!-- Scaffolding Hint Box -->
+                            <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
+                                <p class="font-bold mb-1"><i class="fa-solid fa-lightbulb mr-1"></i>Petunjuk Bertahap (Scaffolding):</p>
+                                <p id="scaffoldingText">
+                                    Cobalah rekam minimal <strong>2 variasi percobaan</strong>. Amati rumus yang terbentuk untuk titik $(x_1, y_1)$: <em>"bagi adil"</em> yaitu $x^2 \to x_1 x$ dan $y^2 \to y_1 y$.
+                                </p>
+                            </div>
+                        </div>
+
+                        <button onclick="switchTab('tab-lkm')" class="w-full glass-btn py-2.5 rounded-xl text-sm font-bold text-indigo-700 flex items-center justify-center gap-2">
+                            Lanjut ke Kuis &amp; LKM <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Pencatatan Data Eksperimen Otomatis -->
+                <div class="glass-card p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-base font-bold text-slate-900">
+                            <i class="fa-solid fa-table mr-1.5 text-sky-600"></i>Tabel Data Hasil Eksperimen (<span id="expCount">0</span> data)
+                        </h3>
+                        <button onclick="clearExperiments()" class="text-xs font-semibold text-rose-600 hover:underline">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Kosongkan Tabel
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200">
+                                    <th class="p-2.5 rounded-tl-xl">#</th>
+                                    <th class="p-2.5">Mode</th>
+                                    <th class="p-2.5">Param ($a, b$)</th>
+                                    <th class="p-2.5">Titik / $m$</th>
+                                    <th class="p-2.5 rounded-tr-xl">Persamaan Garis Singgung</th>
+                                </tr>
+                            </thead>
+                            <tbody id="experimentTableBody" class="divide-y divide-slate-200/70">
+                                <tr>
+                                    <td colspan="5" class="p-4 text-center text-slate-500 italic">
+                                        Belum ada data tercatat. Klik "Rekam Data ke Tabel" di atas untuk memulai.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================
+                 TAB C: KUIS & LKM (EKSPOR PDF)
+            ========================================== -->
+            <div id="tab-lkm" class="tab-content hidden space-y-5">
+                <div id="lkmExportArea" class="glass-card p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider">
+                                Lembar Kerja Mandiri (LKM)
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+                                Uji Pemahaman &amp; Refleksi Eksperimen
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                                Nama: <strong id="lkmStudentName">-</strong> | Kelas: <strong id="lkmStudentClass">-</strong>
+                            </p>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 px-4 py-2 rounded-2xl text-center">
+                            <p class="text-[11px] font-bold text-slate-500 uppercase">Skor Kuis</p>
+                            <p class="text-2xl font-extrabold text-sky-700"><span id="quizScoreDisplay">0</span>/100</p>
+                        </div>
+                    </div>
+
+                    <!-- Soal 1 -->
+                    <div class="bg-white/75 rounded-2xl p-5 border border-white space-y-3">
+                        <p class="font-bold text-slate-800 text-sm sm:text-base">
+                            1. Persamaan garis singgung elips $\frac{x^2}{25} + \frac{y^2}{16} = 1$ di titik $(3, \frac{16}{5})$ adalah...
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q1" value="a" class="accent-sky-600"> <span>$3x + 5y = 25$</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q1" value="b" class="accent-sky-600"> <span>$5x + 3y = 25$</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q1" value="c" class="accent-sky-600"> <span>$3x - 5y = 25$</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q1" value="d" class="accent-sky-600"> <span>$3x + 4y = 20$</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="bg-white/75 rounded-2xl p-5 border border-white space-y-3">
+                        <p class="font-bold text-slate-800 text-sm sm:text-base">
+                            2. Jika diketahui elips $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$, rumus persamaan garis singgung bergradien $m$ adalah...
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q2" value="a" class="accent-sky-600"> <span>$y = mx \pm \sqrt{a^2 m^2 + b^2}$</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q2" value="b" class="accent-sky-600"> <span>$y = mx \pm \sqrt{a^2 m^2 - b^2}$</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q2" value="c" class="accent-sky-600"> <span>$y = mx \pm (a^2 + b^2)$</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white/80 cursor-pointer hover:border-sky-400">
+                                <input type="radio" name="q2" value="d" class="accent-sky-600"> <span>$y = m(x - a) + b$</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Refleksi Siswa -->
+                    <div class="bg-white/75 rounded-2xl p-5 border border-white space-y-2">
+                        <label for="reflectionInput" class="block font-bold text-slate-800 text-sm sm:text-base">
+                            3. Refleksi Mandiri (Dari hasil eksperimenmu):
+                        </label>
+                        <p class="text-xs text-slate-600">Tuliskan kesimpulan singkat dengan bahasamu sendiri tentang apa yang terjadi saat parameter $a$, $b$, atau $m$ diubah.</p>
+                        <textarea id="reflectionInput" rows="3" placeholder="Tulis kesimpulan dan refleksimu di sini..."
+                                  class="w-full p-3.5 rounded-xl bg-white border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm text-slate-800"></textarea>
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div id="quizFeedback" class="hidden rounded-2xl p-4 text-sm font-medium"></div>
+                </div>
+
+                <!-- Action Buttons (Luar area ekspor agar rapi) -->
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <button onclick="gradeQuiz()" class="btn-primary-gradient px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i> Periksa &amp; Simpan Jawaban
+                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportLkmToPDF()" class="glass-btn px-5 py-3 rounded-xl text-sm font-bold text-rose-700 flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Unduh PDF LKM
+                        </button>
+                        <button onclick="openModal('modal-certificate')" class="glass-btn px-5 py-3 rounded-xl text-sm font-bold text-amber-700 flex items-center gap-2">
+                            <i class="fa-solid fa-award"></i> Sertifikat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         MODALS (Info, Profil, Progres, Sertifikat, Reset)
+    ========================================================== -->
+
+    <!-- Modal 1: Informasi & Tujuan Pembelajaran -->
+    <div id="modal-info" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="glass-strong rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-900"><i class="fa-solid fa-circle-info text-sky-600 mr-2"></i>Informasi Media</h3>
+                <button onclick="closeModal('modal-info')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700">
+                <div class="grid grid-cols-2 gap-2 bg-white/70 p-3 rounded-2xl border border-white">
+                    <div><span class="text-xs text-slate-500 block">Mata Pelajaran</span><strong>Matematika</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Fase / Kelas</span><strong>Fase F / Kelas XI</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Topik / Materi</span><strong>Elips</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Jenis Media</span><strong>Lab Maya</strong></div>
+                </div>
+                <div class="bg-sky-50/80 p-4 rounded-2xl border border-sky-100">
+                    <h4 class="font-bold text-sky-900 mb-1.5">Tujuan Pembelajaran:</h4>
+                    <p class="leading-relaxed">
+                        1. Peserta didik mampu menentukan persamaan garis singgung elips (melalui titik pada elips, bergradien tertentu, atau dari titik di luar elips).
+                    </p>
+                </div>
+                <p class="text-xs text-slate-500">
+                    Dirancang dengan pendekatan <strong>Numerasi Inklusif Berbasis Kurikulum Berbasis Cinta (KBC)</strong> agar ramah siswa, visual, dan nyaman digunakan di proyektor kelas maupun smartphone.
+                </p>
+            </div>
+            <button onclick="closeModal('modal-info')" class="w-full mt-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-900 transition">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 2: Profil Pengembang -->
+    <div id="modal-profile" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="glass-strong rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl text-center">
+            <div class="flex justify-end mb-1">
+                <button onclick="closeModal('modal-profile')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Avatar Inisial Rapi (karena foto pengembang kosong) -->
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-3xl font-extrabold flex items-center justify-center mx-auto mb-4 shadow-lg border-4 border-white">
+                NA
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Nur Azizah R. Koping, S.Pd.</h3>
+            <p class="text-sm font-semibold text-sky-700 mt-1">MA Cokroaminoto Telaga Jaya</p>
+            <p class="text-xs text-slate-600 mt-2 bg-white/70 rounded-xl p-3 border border-white">
+                Guru Matematika MA • Pengembang Media Digital Numerasi Inklusif
+            </p>
+            <button onclick="closeModal('modal-profile')" class="w-full mt-5 py-2.5 rounded-xl btn-primary-gradient text-sm font-bold">
+                Tutup Profil
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: Progres Belajar Siswa -->
+    <div id="modal-progress" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="glass-strong rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-900"><i class="fa-solid fa-chart-pie text-emerald-600 mr-2"></i>Progres Belajar</h3>
+                <button onclick="closeModal('modal-progress')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="progressReportArea" class="space-y-3 text-sm bg-white/80 p-4 rounded-2xl border border-white mb-4">
+                <div class="flex justify-between"><span>Nama Siswa</span><strong id="progName">-</strong></div>
+                <div class="flex justify-between"><span>Kelas</span><strong id="progClass">-</strong></div>
+                <div class="flex justify-between"><span>Tahap Pengantar</span><strong id="progPengantar" class="text-slate-500">Belum</strong></div>
+                <div class="flex justify-between"><span>Eksperimen Simulasi</span><strong id="progSimulasi" class="text-slate-500">0 data</strong></div>
+                <div class="flex justify-between"><span>Nilai Kuis / LKM</span><strong id="progQuiz" class="text-sky-700">0 / 100</strong></div>
+                <div class="flex justify-between border-t pt-2"><span>Total Poin</span><strong id="progPoints" class="text-amber-600">0 Poin</strong></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="exportProgressPDF()" class="flex-1 btn-primary-gradient py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh Laporan PDF
+                </button>
+                <button onclick="closeModal('modal-progress'); openModal('modal-certificate')" class="flex-1 glass-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-700 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-award"></i> Sertifikat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Sertifikat Penyelesaian (Unduh PDF / PNG) -->
+    <div id="modal-certificate" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="glass-strong rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-award text-amber-500 mr-2"></i>Sertifikat Penghargaan</h3>
+                <button onclick="closeModal('modal-certificate')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Area Sertifikat untuk Ekspor -->
+            <div id="certificateNode" class="certificate-canvas rounded-2xl p-4 sm:p-6 text-center shadow-inner mb-4">
+                <div class="certificate-inner-border rounded-xl p-5 sm:p-7">
+                    <p class="text-[11px] font-bold tracking-widest uppercase text-sky-700 mb-1">Sertifikat Penyelesaian Lab Maya</p>
+                    <h4 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">MA Cokroaminoto Telaga Jaya</h4>
+                    <p class="text-xs text-slate-500 mb-4">Diberikan dengan penuh apresiasi kepada:</p>
+                    <p id="certName" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 border-b-2 border-indigo-200 inline-block px-6 pb-1 mb-2">Nama Siswa</p>
+                    <p id="certClass" class="text-sm font-semibold text-slate-600 mb-4">Kelas XI</p>
+                    <p class="text-xs sm:text-sm text-slate-700 max-w-md mx-auto leading-relaxed mb-4">
+                        Telah menyelesaikan pembelajaran mandiri <strong>Lab Maya Matematika: Elips &amp; Garis Singgung</strong> dengan capaian skor <strong id="certScore">0/100</strong> (<strong id="certPoints">0</strong> Poin).
+                    </p>
+                    <div class="flex justify-between items-end text-[11px] text-slate-600 pt-4 border-t border-slate-200 mt-4">
+                        <div class="text-left">
+                            <p>Tanggal:</p>
+                            <strong id="certDate">-</strong>
+                        </div>
+                        <div class="text-right">
+                            <p>Guru Matematika,</p>
+                            <strong>Nur Azizah R. Koping, S.Pd.</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="downloadCertificate('pdf')" class="btn-primary-gradient px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+                </button>
+                <button onclick="downloadCertificate('png')" class="glass-btn px-5 py-2.5 rounded-xl text-sm font-bold text-emerald-700 flex items-center gap-2">
+                    <i class="fa-solid fa-image"></i> Unduh PNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Konfirmasi Reset Progres (Tanpa confirm() bawaan browser) -->
+    <div id="modal-reset" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="glass-strong rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Reset Progres Belajar?</h3>
+            <p class="text-sm text-slate-600 mb-5">
+                Semua data identitas, catatan eksperimen, dan nilai kuismu akan dihapus dari perangkat ini.
+            </p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('modal-reset')" class="flex-1 glass-btn py-2.5 rounded-xl text-sm font-bold text-slate-700">Batal</button>
+                <button onclick="executeResetProgress()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT LOGIC (Self-contained, Web Audio API, Canvas)
+    ========================================================== -->
+    <script>
+        /* === STATE MANAGEMENT & LOCAL STORAGE === */
+        const STORAGE_KEY = 'labMayaElips_KBC_v1';
+        let state = {
+            nama: '',
+            kelas: '',
+            points: 0,
+            pengantarDone: false,
+            simMode: 'point', // 'point' or 'slope'
+            experiments: [],
+            quizScore: 0,
+            quizDone: false,
+            reflection: '',
+            volume: 0.7,
+            isMuted: false,
+            fontScale: 1
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Gagal memuat localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Gagal menyimpan localStorage:', e);
+            }
+            refreshUIStats();
+        }
+
+        /* === WEB AUDIO API (Tanpa file audio eksternal) === */
+        let audioCtx = null;
+        function playTone(freq = 520, duration = 0.08, type = 'sine') {
+            if (state.isMuted || state.volume <= 0) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(state.volume * 0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Abaikan jika browser membatasi audio sebelum interaksi
+            }
+        }
+
+        function setVolume(val) {
+            state.volume = Number(val) / 100;
+            state.isMuted = (state.volume === 0);
+            document.getElementById('volumeLabel').textContent = state.isMuted ? 'Mute' : `${val}%`;
+            saveState();
+        }
+
+        function toggleMute() {
+            state.isMuted = !state.isMuted;
+            document.getElementById('volumeLabel').textContent = state.isMuted ? 'Mute' : `${Math.round(state.volume * 100)}%`;
+            saveState();
+        }
+
+        /* === FONT SCALING (Aksesibilitas Inklusif) === */
+        function changeFontSize(delta, reset = false) {
+            playTone(440, 0.05);
+            state.fontScale = reset ? 1 : Math.min(1.3, Math.max(0.85, +(state.fontScale + delta).toFixed(2)));
+            document.documentElement.style.setProperty('--font-scale', state.fontScale);
+            document.getElementById('fontScaleLabel').textContent = `${Math.round(state.fontScale * 100)}%`;
+            saveState();
+        }
+
+        /* === TOAST & MODAL HELPERS === */
+        let toastTimer = null;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastBox');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMessage').textContent = msg;
+            icon.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-emerald-500 text-lg'
+                : type === 'error'
+                ? 'fa-solid fa-circle-exclamation text-rose-500 text-lg'
+                : 'fa-solid fa-circle-info text-sky-600 text-lg';
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3000);
+        }
+
+        function openModal(id) {
+            playTone(500, 0.06);
+            if (id === 'modal-progress' || id === 'modal-certificate') refreshUIStats();
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            playTone(380, 0.05);
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleGlobalDrawer() {
+            playTone(460, 0.05);
+            document.getElementById('globalDrawer').classList.toggle('hidden');
+        }
+
+        /* === NAVIGATION (5 TAHAP ALUR) === */
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            if (screenId === 'screen-main') {
+                setTimeout(() => {
+                    resizeCanvas();
+                    updateSimulation();
+                }, 80);
+            }
+        }
+
+        function handleStartLearning() {
+            playTone(620, 0.1);
+            if (state.nama && state.kelas) {
+                updateIdentityDisplays();
+                showScreen('screen-welcome');
+            } else {
+                showScreen('screen-identity');
+            }
+        }
+
+        function saveIdentity(e) {
+            e.preventDefault();
+            const nama = document.getElementById('inputNama').value.trim();
+            const kelas = document.getElementById('inputKelas').value;
+            if (!nama || !kelas) return;
+            state.nama = nama;
+            state.kelas = kelas;
+            saveState();
+            updateIdentityDisplays();
+            playTone(720, 0.12);
+            showToast(`Halo ${nama}, selamat belajar!`, 'success');
+            showScreen('screen-welcome');
+        }
+
+        function updateIdentityDisplays() {
+            const n = state.nama || 'Siswa';
+            const k = state.kelas || '-';
+            document.getElementById('welcomeStudentName').textContent = n;
+            document.getElementById('welcomeStudentClass').textContent = k;
+            document.getElementById('headerStudentName').textContent = n;
+            document.getElementById('headerStudentClass').textContent = k;
+            document.getElementById('lkmStudentName').textContent = n;
+            document.getElementById('lkmStudentClass').textContent = k;
+            document.getElementById('inputNama').value = state.nama;
+            document.getElementById('inputKelas').value = state.kelas;
+        }
+
+        function enterMainLab() {
+            playTone(680, 0.1);
+            showScreen('screen-main');
+            switchTab('tab-pengantar');
+        }
+
+        function switchTab(tabId) {
+            playTone(540, 0.06);
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-gradient-to-r', 'from-sky-500', 'to-indigo-600', 'text-white', 'shadow-md');
+                b.classList.add('text-slate-600', 'hover:bg-white/60');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-white/60');
+            activeBtn.classList.add('bg-gradient-to-r', 'from-sky-500', 'to-indigo-600', 'text-white', 'shadow-md');
+
+            if (tabId === 'tab-simulasi') {
+                setTimeout(() => { resizeCanvas(); updateSimulation(); }, 60);
+            }
+            typesetMath();
+        }
+
+        function completePengantar() {
+            if (!state.pengantarDone) {
+                state.pengantarDone = true;
+                state.points += 20;
+                saveState();
+                showToast('Hebat! +20 Poin untuk memulai eksperimen.', 'success');
+            }
+            switchTab('tab-simulasi');
+        }
+
+        function typesetMath() {
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(() => {});
+            }
+        }
+
+        /* === SIMULASI HTML5 CANVAS INTERAKTIF === */
+        const canvas = document.getElementById('ellipseCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!wrapper) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = Math.max(300, rect.width) * dpr;
+            canvas.height = Math.max(220, rect.height) * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setSimMode(mode) {
+            playTone(500, 0.06);
+            state.simMode = mode;
+            const isPoint = mode === 'point';
+            document.getElementById('controlPoint').classList.toggle('hidden', !isPoint);
+            document.getElementById('controlSlope').classList.toggle('hidden', isPoint);
+            document.getElementById('modeBadge').textContent = isPoint ? 'Titik pada Elips' : 'Gradien Tertentu (m)';
+            document.getElementById('modeBtnPoint').className = isPoint
+                ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm'
+                : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('modeBtnSlope').className = !isPoint
+                ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm'
+                : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('scaffoldingText').innerHTML = isPoint
+                ? 'Cobalah rekam minimal <strong>2 variasi percobaan</strong>. Amati rumus yang terbentuk untuk titik $(x_1, y_1)$: <em>"bagi adil"</em> yaitu $x^2 \\to x_1 x$ dan $y^2 \\to y_1 y$.'
+                : 'Perhatikan bahwa untuk satu gradien $m$, terdapat <strong>dua garis singgung sejajar</strong> di sisi atas dan bawah elips: $y = mx \\pm \\sqrt{a^2m^2 + b^2}$.';
+            updateSimulation();
+        }
+
+        let currentSimData = {};
+
+        function updateSimulation() {
+            const a = parseFloat(document.getElementById('sliderA').value);
+            const b = parseFloat(document.getElementById('sliderB').value);
+            const thetaDeg = parseFloat(document.getElementById('sliderTheta').value);
+            const m = parseFloat(document.getElementById('sliderM').value);
+
+            document.getElementById('valA').textContent = a;
+            document.getElementById('valB').textContent = b;
+            document.getElementById('valTheta').textContent = `${thetaDeg}°`;
+            document.getElementById('valM').textContent = m.toFixed(1);
+
+            const wrapper = document.getElementById('canvasWrapper');
+            const w = wrapper.clientWidth || 500;
+            const h = wrapper.clientHeight || 320;
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = Math.min(w, h) / 18; // Koordinat ~ -9 s.d 9
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid halus
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1;
+            for (let gx = -12; gx <= 12; gx++) {
+                ctx.beginPath();
+                ctx.moveTo(cx + gx * scale, 0);
+                ctx.lineTo(cx + gx * scale, h);
+                ctx.stroke();
+            }
+            for (let gy = -10; gy <= 10; gy++) {
+                ctx.beginPath();
+                ctx.moveTo(0, cy - gy * scale);
+                ctx.lineTo(w, cy - gy * scale);
+                ctx.stroke();
+            }
+
+            // Sumbu X dan Y
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Gambar Elips
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, a * scale, b * scale, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.08)';
+            ctx.fill();
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+
+            const eqBox = document.getElementById('liveEquationBox');
+            const infoBox = document.getElementById('liveCoordInfo');
+
+            if (state.simMode === 'point') {
+                const rad = (thetaDeg * Math.PI) / 180;
+                const x1 = +(a * Math.cos(rad)).toFixed(2);
+                const y1 = +(b * Math.sin(rad)).toFixed(2);
+
+                // Gambar garis singgung: (x1/a^2)x + (y1/b^2)y = 1
+                const A = x1 / (a * a);
+                const B = y1 / (b * b);
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                if (Math.abs(B) > 0.001) {
+                    const lx1 = -12, ly1 = (1 - A * lx1) / B;
+                    const lx2 = 12, ly2 = (1 - A * lx2) / B;
+                    ctx.moveTo(cx + lx1 * scale, cy - ly1 * scale);
+                    ctx.lineTo(cx + lx2 * scale, cy - ly2 * scale);
+                } else {
+                    const xv = 1 / A;
+                    ctx.moveTo(cx + xv * scale, 0);
+                    ctx.lineTo(cx + xv * scale, h);
+                }
+                ctx.stroke();
+
+                // Titik singgung
+                ctx.beginPath();
+                ctx.arc(cx + x1 * scale, cy - y1 * scale, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#e11d48';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const eqTex = `\\frac{${x1}x}{${(a*a).toFixed(1)}} + \\frac{${y1}y}{${(b*b).toFixed(1)}} = 1`;
+                eqBox.innerHTML = `$$${eqTex}$$`;
+                infoBox.textContent = `Titik singgung (${x1}, ${y1}) pada elips dengan a = ${a}, b = ${b}`;
+                currentSimData = { mode: 'Titik Elips', param: `a=${a}, b=${b}`, detail: `(${x1}, ${y1})`, eq: eqTex };
+            } else {
+                const c = Math.sqrt(a * a * m * m + b * b);
+                const cFix = +c.toFixed(2);
+                [c, -c].forEach((intercept, idx) => {
+                    ctx.strokeStyle = idx === 0 ? '#059669' : '#7c3aed';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    const lx1 = -12, ly1 = m * lx1 + intercept;
+                    const lx2 = 12, ly2 = m * lx2 + intercept;
+                    ctx.moveTo(cx + lx1 * scale, cy - ly1 * scale);
+                    ctx.lineTo(cx + lx2 * scale, cy - ly2 * scale);
+                    ctx.stroke();
+                });
+                const eqTex = `y = ${m.toFixed(1)}x \\pm ${cFix}`;
+                eqBox.innerHTML = `$$${eqTex}$$`;
+                infoBox.textContent = `Sepasang garis singgung sejajar bergradien m = ${m.toFixed(1)} (hijau atas, ungu bawah)`;
+                currentSimData = { mode: 'Gradien m', param: `a=${a}, b=${b}`, detail: `m = ${m.toFixed(1)}`, eq: eqTex };
+            }
+            typesetMath();
+        }
+
+        function recordExperiment() {
+            playTone(760, 0.1);
+            state.experiments.unshift({ ...currentSimData });
+            state.points += 10;
+            saveState();
+            renderExperiments();
+            showToast('Data percobaan berhasil direkam! +10 Poin', 'success');
+        }
+
+        function clearExperiments() {
+            state.experiments = [];
+            saveState();
+            renderExperiments();
+            showToast('Tabel eksperimen dikosongkan.');
+        }
+
+        function renderExperiments() {
+            const tbody = document.getElementById('experimentTableBody');
+            document.getElementById('expCount').textContent = state.experiments.length;
+            if (!state.experiments.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500 italic">Belum ada data tercatat. Klik "Rekam Data ke Tabel" di atas untuk memulai.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = state.experiments.map((row, i) => `
+                <tr class="hover:bg-white/60 transition">
+                    <td class="p-2.5 font-semibold text-slate-500">${state.experiments.length - i}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">${row.mode}</span></td>
+                    <td class="p-2.5 font-medium">${row.param}</td>
+                    <td class="p-2.5 font-medium">${row.detail}</td>
+                    <td class="p-2.5 font-semibold text-slate-800">$${row.eq}$</td>
+                </tr>
+            `).join('');
+            typesetMath();
+        }
+
+        /* === KUIS & LKM === */
+        function gradeQuiz() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const reflection = document.getElementById('reflectionInput').value.trim();
+
+            if (!q1 || !q2) {
+                playTone(300, 0.15, 'triangle');
+                showToast('Yuk jawab kedua soal pilihan ganda terlebih dahulu!', 'error');
+                return;
+            }
+
+            let score = 0;
+            if (q1.value === 'a') score += 50; // 3x/25 + (16/5)y/16 = 1 -> 3x + 5y = 25
+            if (q2.value === 'a') score += 50;
+
+            state.quizScore = score;
+            state.reflection = reflection;
+            if (!state.quizDone) {
+                state.quizDone = true;
+                state.points += Math.max(20, Math.round(score / 2));
+            }
+            saveState();
+
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+            if (score === 100) {
+                playTone(880, 0.15);
+                fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                fb.innerHTML = `<i class="fa-solid fa-star mr-1.5"></i><strong>MasyaAllah, luar biasa!</strong> Kedua jawabanmu benar (Skor 100). Silakan unduh PDF LKM dan lihat sertifikatmu!`;
+            } else {
+                playTone(520, 0.12);
+                fb.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                fb.innerHTML = `<i class="fa-solid fa-heart mr-1.5"></i><strong>Terima kasih sudah berusaha!</strong> Skormu ${score}/100. Jangan berkecil hati, yuk cek lagi rumus bagi adil dan rumus gradien di tab Simulasi lalu coba periksa ulang.`;
+            }
+            showToast(`Jawaban tersimpan! Skor: ${score}/100`, 'success');
+        }
+
+        /* === EKSPOR PDF & PNG (jsPDF + html2canvas) === */
+        async function exportElement(elementId, filename, format = 'pdf') {
+            showToast('Menyiapkan dokumen...', 'info');
+            try {
+                const node = document.getElementById(elementId);
+                const canvasImg = await html2canvas(node, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+                const imgData = canvasImg.toDataURL('image/png');
+
+                if (format === 'png') {
+                    const link = document.createElement('a');
+                    link.download = `${filename}.png`;
+                    link.href = imgData;
+                    link.click();
+                    showToast('PNG berhasil diunduh!', 'success');
+                    return;
+                }
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: canvasImg.width > canvasImg.height ? 'l' : 'p',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                const pageW = pdf.internal.pageSize.getWidth();
+                const pageH = pdf.internal.pageSize.getHeight();
+                const ratio = Math.min((pageW - 16) / canvasImg.width, (pageH - 16) / canvasImg.height);
+                const imgW = canvasImg.width * ratio;
+                const imgH = canvasImg.height * ratio;
+                pdf.addImage(imgData, 'PNG', (pageW - imgW) / 2, 10, imgW, imgH);
+                pdf.save(`${filename}.pdf`);
+                showToast('PDF berhasil diunduh!', 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('Gagal mengekspor dokumen. Pastikan koneksi stabil.', 'error');
+            }
+        }
+
+        function exportLkmToPDF() {
+            const safeName = (state.nama || 'Siswa').replace(/\s+/g, '_');
+            exportElement('lkmExportArea', `LKM_Elips_${safeName}`, 'pdf');
+        }
+
+        function exportProgressPDF() {
+            const safeName = (state.nama || 'Siswa').replace(/\s+/g, '_');
+            exportElement('progressReportArea', `Progres_Elips_${safeName}`, 'pdf');
+        }
+
+        function downloadCertificate(format) {
+            const safeName = (state.nama || 'Siswa').replace(/\s+/g, '_');
+            exportElement('certificateNode', `Sertifikat_Elips_${safeName}`, format);
+        }
+
+        /* === REFRESH STATS & RESET === */
+        function refreshUIStats() {
+            document.getElementById('headerPoints').textContent = state.points;
+            document.getElementById('quizScoreDisplay').textContent = state.quizScore;
+            document.getElementById('done-pengantar').classList.toggle('hidden', !state.pengantarDone);
+            document.getElementById('done-simulasi').classList.toggle('hidden', state.experiments.length < 1);
+            document.getElementById('done-lkm').classList.toggle('hidden', !state.quizDone);
+
+            // Progress modal
+            document.getElementById('progName').textContent = state.nama || '-';
+            document.getElementById('progClass').textContent = state.kelas || '-';
+            document.getElementById('progPengantar').textContent = state.pengantarDone ? 'Selesai' : 'Belum';
+            document.getElementById('progSimulasi').textContent = `${state.experiments.length} data`;
+            document.getElementById('progQuiz').textContent = `${state.quizScore} / 100`;
+            document.getElementById('progPoints').textContent = `${state.points} Poin`;
+
+            // Certificate modal
+            document.getElementById('certName').textContent = state.nama || 'Nama Siswa';
+            document.getElementById('certClass').textContent = `Kelas ${state.kelas || 'XI'}`;
+            document.getElementById('certScore').textContent = `${state.quizScore}/100`;
+            document.getElementById('certPoints').textContent = state.points;
+            document.getElementById('certDate').textContent = new Date().toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+
+        function executeResetProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = {
+                nama: '', kelas: '', points: 0, pengantarDone: false,
+                simMode: 'point', experiments: [], quizScore: 0, quizDone: false,
+                reflection: '', volume: 0.7, isMuted: false, fontScale: 1
+            };
+            document.getElementById('reflectionInput').value = '';
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.getElementById('quizFeedback').classList.add('hidden');
+            renderExperiments();
+            refreshUIStats();
+            closeModal('modal-reset');
+            showToast('Progres belajar berhasil direset.');
+            showScreen('screen-cover');
+        }
+
+        /* === INIT & SPLASH SCREEN SEQUENCE === */
+        window.addEventListener('resize', () => {
+            if (document.getElementById('screen-main').classList.contains('active')) {
+                resizeCanvas();
+                updateSimulation();
+            }
+        });
+
+        window.onload = function () {
+            loadState();
+            document.documentElement.style.setProperty('--font-scale', state.fontScale);
+            document.getElementById('fontScaleLabel').textContent = `${Math.round(state.fontScale * 100)}%`;
+            document.getElementById('volumeSlider').value = Math.round(state.volume * 100);
+            document.getElementById('volumeLabel').textContent = state.isMuted ? 'Mute' : `${Math.round(state.volume * 100)}%`;
+            document.getElementById('reflectionInput').value = state.reflection || '';
+
+            updateIdentityDisplays();
+            renderExperiments();
+            refreshUIStats();
+
+            // Animasi Splash Screen halus menuju Cover
+            const bar = document.getElementById('splashProgress');
+            const status = document.getElementById('splashStatus');
+            setTimeout(() => { bar.style.width = '45%'; status.textContent = 'Memuat modul simulasi interaktif...'; }, 350);
+            setTimeout(() => { bar.style.width = '85%'; status.textContent = 'Menyiapkan notasi matematika...'; }, 850);
+            setTimeout(() => { bar.style.width = '100%'; status.textContent = 'Siap digunakan!'; }, 1300);
+            setTimeout(() => {
+                showScreen('screen-cover');
+            }, 1650);
+        };
+    </script>
+</body>
+</html>
